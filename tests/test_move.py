@@ -5,7 +5,6 @@ Author: Carlos Andrade <carlos@perezandrade.com>
 """
 
 import io
-import os
 import sys
 import tempfile
 import shutil
