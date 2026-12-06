@@ -71,7 +71,7 @@ def getch(valid_keys: str) -> str:
             except EOFError:
                 if 'n' in valid_keys.lower():
                     return 'n'
-                raise KeyboardInterrupt
+                raise KeyboardInterrupt from None
             if response and response[0] in valid_keys.lower():
                 return response[0]
 
@@ -315,10 +315,10 @@ class ProgressBar:
             # last row. On narrow terminals drop the filename, then the time.
             if fixed_len + 15 > cols:
                 fixed_len -= 3 + max_filename_len
-                display_name = None
+                display_name = ""
             if fixed_len + 15 > cols:
                 fixed_len -= 3 + len(time_display)
-                time_display = None
+                time_display = ""
 
             # Calculate bar width to fill remaining space
             bar_width = self._calculate_bar_width(fixed_len)
@@ -329,9 +329,9 @@ class ProgressBar:
 
             # Build the line
             line = f"{op_icon} {Colors.BOLD}{pct}{Colors.RESET} [{bar}] {items_str} | {size_str}"
-            if time_display is not None:
+            if time_display:
                 line += f" | {Colors.DIM}{time_display}{Colors.RESET}"
-            if display_name is not None:
+            if display_name:
                 line += f" | {Colors.CYAN}{display_name}{Colors.RESET}"
 
             # Redraw in place on the current line

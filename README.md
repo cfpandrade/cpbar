@@ -319,7 +319,6 @@ The project is organized as a modular Python package:
 
 ```
 cpbar/
-├── cpbar.py             # Main entry point
 ├── install.sh           # Installation script
 └── cpbar/               # Python package
     ├── __init__.py      # Package initialization

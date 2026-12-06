@@ -8,7 +8,6 @@ Author: Carlos Andrade <carlos@perezandrade.com>
 import hashlib
 import json
 from pathlib import Path
-from typing import Tuple
 
 # Configuration file management
 CONFIG_FILE = Path.home() / ".config" / "cpbar" / "config.json"
@@ -45,7 +44,7 @@ def get_optimal_workers() -> int:
     return config.get('optimal_parallel_workers', 4)
 
 
-def format_size(size: int) -> str:
+def format_size(size: float) -> str:
     """Format bytes to human-readable size."""
     for unit in ['B', 'KB', 'MB', 'GB', 'TB']:
         if size < 1024:

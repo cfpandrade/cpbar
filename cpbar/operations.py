@@ -13,9 +13,8 @@ import time
 import threading
 import subprocess
 import termios
-import tty
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from .ui import ProgressBar, Colors, getch
@@ -51,7 +50,7 @@ def get_all_files(paths: List[str], recursive: bool, force: bool = False) -> Lis
                 print(f"{Colors.YELLOW}Warning: Cannot access '{path}': {e}{Colors.RESET}", file=sys.stderr)
         elif p.is_dir():
             if recursive:
-                for root, dirs, filenames in os.walk(str(p)):
+                for root, _dirs, filenames in os.walk(str(p)):
                     for filename in filenames:
                         filepath = os.path.join(root, filename)
                         try:
@@ -64,7 +63,7 @@ def get_all_files(paths: List[str], recursive: bool, force: bool = False) -> Lis
     return files
 
 
-def verify_copy(src: str, dst: str, progress: ProgressBar = None) -> bool:
+def verify_copy(src: str, dst: str, progress: Optional[ProgressBar] = None) -> bool:
     """Verify that dst is a byte-identical copy of src using SHA256 checksums.
     Returns True if checksums match, False otherwise.
     Prints a failure message to stderr on mismatch.
@@ -275,7 +274,7 @@ def copy_directory_with_progress(src: str, dst: str, progress: ProgressBar):
 
     dst_path.mkdir(parents=True, exist_ok=True)
 
-    for root, dirs, files in os.walk(src):
+    for root, _dirs, files in os.walk(src):
         # Create directories
         rel_root = os.path.relpath(root, src)
         if rel_root != '.':
@@ -420,8 +419,8 @@ def do_copy(sources: List[str], destination: str, recursive: bool, dry_run: bool
         # Show first 10 files as preview
         print(f"{Colors.BOLD}Files (showing first 10):{Colors.RESET}")
         for filepath, size in all_files[:10]:
-            rel_path = os.path.relpath(filepath)
-            print(f"  {Colors.DIM}→{Colors.RESET} {rel_path} {Colors.DIM}({format_size(size)}){Colors.RESET}")
+            shown = os.path.relpath(filepath)
+            print(f"  {Colors.DIM}→{Colors.RESET} {shown} {Colors.DIM}({format_size(size)}){Colors.RESET}")
 
         if len(all_files) > 10:
             print(f"  {Colors.DIM}... and {len(all_files) - 10} more files{Colors.RESET}")
@@ -607,8 +606,8 @@ def do_move(sources: List[str], destination: str, recursive: bool, dry_run: bool
         # Show first 10 files as preview
         print(f"{Colors.BOLD}Files (showing first 10):{Colors.RESET}")
         for filepath, size in all_files[:10]:
-            rel_path = os.path.relpath(filepath)
-            print(f"  {Colors.DIM}→{Colors.RESET} {rel_path} {Colors.DIM}({format_size(size)}){Colors.RESET}")
+            shown = os.path.relpath(filepath)
+            print(f"  {Colors.DIM}→{Colors.RESET} {shown} {Colors.DIM}({format_size(size)}){Colors.RESET}")
 
         if len(all_files) > 10:
             print(f"  {Colors.DIM}... and {len(all_files) - 10} more files{Colors.RESET}")
@@ -793,8 +792,8 @@ def do_remove(targets: List[str], recursive: bool, force: bool, dry_run: bool = 
         # Show first 10 files as preview
         print(f"{Colors.BOLD}Files (showing first 10):{Colors.RESET}")
         for filepath, size in all_files[:10]:
-            rel_path = os.path.relpath(filepath)
-            print(f"  {Colors.DIM}→{Colors.RESET} {rel_path} {Colors.DIM}({format_size(size)}){Colors.RESET}")
+            shown = os.path.relpath(filepath)
+            print(f"  {Colors.DIM}→{Colors.RESET} {shown} {Colors.DIM}({format_size(size)}){Colors.RESET}")
 
         if len(all_files) > 10:
             print(f"  {Colors.DIM}... and {len(all_files) - 10} more files{Colors.RESET}")
@@ -834,7 +833,7 @@ def do_remove(targets: List[str], recursive: bool, force: bool, dry_run: bool = 
                 time.sleep(1)
         finally:
             # Restore terminal settings
-            if old_settings is not None:
+            if old_settings is not None and fd is not None:
                 try:
                     termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
                 except (termios.error, OSError):
